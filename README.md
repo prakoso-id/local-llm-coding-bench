@@ -1,5 +1,7 @@
 # Local LLM Coding Benchmark (8 GB VRAM + 32 GB RAM)
 
+![Local LLM Coding Benchmark Summary](report/linkedin-benchmark-card.png)
+
 Reproducible end-to-end **agentic coding evaluation** for running open-source 35B MoE LLMs (`Qwen4-35B-A3B` variants) **100% locally and offline** on consumer hardware (**NVIDIA RTX 3060 Ti 8 GB + 32 GB RAM**).
 
 Instead of measuring synthetic `tok/s` on a single prompt, every model and inference engine is evaluated through **OpenCode (`opencode run --auto`)** across **4 sequential software engineering scenarios** on a zero-dependency TypeScript project ([sandbox/](sandbox/)) with zero human intervention.

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Local LLM Coding Benchmark — LinkedIn Card</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1200px;
+    height: 675px;
+    overflow: hidden;
+    background: #131720;
+    color: #F1F5F9;
+    font-family: 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    width: 1200px;
+    height: 675px;
+    padding: 40px 48px 34px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.08), transparent 42%),
+      radial-gradient(circle at 10% 90%, rgba(96, 165, 250, 0.07), transparent 45%),
+      linear-gradient(180deg, #151A24 0%, #11151D 100%);
+    position: relative;
+  }
+  .canvas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .content { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; justify-content: space-between; }
+
+  /* Header */
+  .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #FBBF24;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+    color: #F8FAFC;
+    white-space: nowrap;
+  }
+  .subtitle {
+    margin-top: 6px;
+    font-size: 14.5px;
+    color: #94A3B8;
+    font-weight: 500;
+  }
+  .hw-pill {
+    background: rgba(30, 38, 54, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 12px;
+    padding: 10px 16px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .hw-pill .hw-top { font-size: 13.5px; font-weight: 700; color: #E2E8F0; }
+  .hw-pill .hw-sub { font-size: 11.5px; color: #94A3B8; margin-top: 3px; }
+
+  /* Chart Card */
+  .chart-card {
+    background: rgba(26, 32, 44, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 16px;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .chart-title { font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #CBD5E1; }
+  .chart-note { font-size: 12px; color: #94A3B8; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 395px 1fr 122px;
+    align-items: center;
+    gap: 18px;
+  }
+  .label-col { display: flex; flex-direction: column; }
+  .model-name { font-size: 14px; font-weight: 700; color: #F1F5F9; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .model-meta { font-size: 11.5px; color: #94A3B8; margin-top: 3px; white-space: nowrap; }
+  .tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tag-win { background: rgba(251, 191, 36, 0.16); color: #FCD34D; border: 1px solid rgba(251, 191, 36, 0.35); }
+  .tag-pass { background: rgba(52, 211, 153, 0.14); color: #6EE7B7; border: 1px solid rgba(52, 211, 153, 0.28); }
+  .tag-ref { background: rgba(148, 163, 184, 0.14); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.24); }
+
+  .bar-track {
+    height: 28px;
+    background: rgba(15, 20, 30, 0.85);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(148, 163, 184, 0.08);
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .fill-champ { background: linear-gradient(90deg, #F59E0B 0%, #FCD34D 100%); }
+  .fill-poly  { background: linear-gradient(90deg, #3B82F6 0%, #93C5FD 100%); }
+  .fill-betel { background: linear-gradient(90deg, #10B981 0%, #6EE7B7 100%); }
+  .fill-betel2{ background: linear-gradient(90deg, #0D9488 0%, #5EEAD4 100%); }
+  .fill-llama { background: linear-gradient(90deg, #475569 0%, #64748B 100%); color: #F1F5F9; }
+
+  .val-col { text-align: right; }
+  .val-num { font-size: 18px; font-weight: 800; color: #F8FAFC; font-variant-numeric: tabular-nums; }
+  .val-champ { color: #FCD34D; }
+  .val-unit { font-size: 11.5px; font-weight: 600; color: #94A3B8; margin-left: 2px; }
+
+  /* Bottom Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .stat-box {
+    background: rgba(26, 32, 44, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 12px;
+    padding: 13px 18px;
+  }
+  .stat-k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #94A3B8; }
+  .stat-v { font-size: 17px; font-weight: 800; color: #F8FAFC; margin-top: 4px; }
+  .stat-v span { color: #FBBF24; }
+  .stat-d { font-size: 11.5px; color: #94A3B8; margin-top: 2px; }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: #94A3B8;
+  }
+  .repo-link { font-weight: 700; color: #E2E8F0; letter-spacing: 0.2px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="content">
+    <div class="header">
+      <div>
+        <div class="eyebrow">Local LLM Inference · Real-World Coding Evaluation</div>
+        <h1>Running a 35B MoE Coding Agent on 8 GB VRAM</h1>
+        <div class="subtitle">Automated 4-scenario TypeScript benchmark (Audit · Bugfix · E2E API · Refactor) via OpenCode</div>
+      </div>
+      <div class="hw-pill">
+        <div class="hw-top">RTX 3060 Ti 8 GB · 32 GB RAM</div>
+        <div class="hw-sub">Intel i7-14700K · NVMe SSD · 100% Offline</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title">Average Decode Speed — Qwen4-35B-A3B Across 3 Engines</div>
+        <div class="chart-note">Higher is faster · Same hardware &amp; same TypeScript sandbox</div>
+      </div>
+
+      <div class="row">
+        <div class="label-col">
+          <div class="model-name">PolyStrata · GSQ-RCO Q3_K <span class="tag tag-win">2.2×</span></div>
+          <div class="model-meta">ngram-Q8_0 (SSD) · 512K BasinKV + Vision · 4/4 PASS</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill fill-champ" style="width: 100%;">Peak 110.8 tok/s</div></div>
+        <div class="val-col"><span class="val-num val-champ">107.8</span><span class="val-unit">tok/s</span></div>
+      </div>
+
+      <div class="row">
+        <div class="label-col">
+          <div class="model-name">PolyStrata · SC117 UD-IQ4_XS <span class="tag tag-pass">17/17 tests</span></div>
+          <div class="model-meta">Embedded MTP (82.4% acc) · 512K BasinKV · 4/4 PASS</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill fill-poly" style="width: 81.4%;"></div></div>
+        <div class="val-col"><span class="val-num">87.8</span><span class="val-unit">tok/s</span></div>
+      </div>
+
+      <div class="row">
+        <div class="label-col">
+          <div class="model-name">Betelgeuse 0.10 · GSQ-RCO Q3_K <span class="tag tag-pass">4/4 PASS</span></div>
+          <div class="model-meta">Sagittarius-A DFlash2 (56.9% acc) · 64K ctx · 15/15 tests</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill fill-betel" style="width: 62.0%;"></div></div>
+        <div class="val-col"><span class="val-num">66.8</span><span class="val-unit">tok/s</span></div>
+      </div>
+
+      <div class="row">
+        <div class="label-col">
+          <div class="model-name">Betelgeuse 0.10 · SC117 UD-IQ4_XS <span class="tag tag-pass">4/4 PASS</span></div>
+          <div class="model-meta">Sagittarius-A DFlash2 (56.8% acc) · 64K ctx · 16/16 tests</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill fill-betel2" style="width: 50.4%;"></div></div>
+        <div class="val-col"><span class="val-num">54.3</span><span class="val-unit">tok/s</span></div>
+      </div>
+
+      <div class="row">
+        <div class="label-col">
+          <div class="model-name">llama.cpp (tuned) · Qwen4-35B-A3B <span class="tag tag-ref">Baseline</span></div>
+          <div class="model-meta">131K context · Reference baseline on same GPU</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill fill-llama" style="width: 44.6%;"></div></div>
+        <div class="val-col"><span class="val-num">48.1</span><span class="val-unit">tok/s</span></div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-k">Context Capacity</div>
+        <div class="stat-v"><span>512K</span> on 8 GB VRAM</div>
+        <div class="stat-d">6.8 GiB used · BasinKV + Vision active</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-k">SSD-Mapped N-Gram Q8_0</div>
+        <div class="stat-v"><span>0 MiB</span> Extra VRAM/RAM</div>
+        <div class="stat-d">21.8 GB shard shared across models via symlink</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-k">Privacy &amp; Cost</div>
+        <div class="stat-v"><span>100%</span> Offline · $0 API</div>
+        <div class="stat-d">Zero telemetry · Open-source reproducible suite</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="repo-link">github.com/prakoso-id/local-llm-coding-bench</div>
+      <div>Robby Imam Prakoso · Open-Source Benchmark Suite (MIT)</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
