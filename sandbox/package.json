@@ -1,0 +1,10 @@
+{
+  "name": "expense-ledger-sandbox",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "TypeScript sandbox project for benchmarking local coding agents (OpenCode + PolyStrata)",
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "start": "node src/server.ts"
+  }
+}

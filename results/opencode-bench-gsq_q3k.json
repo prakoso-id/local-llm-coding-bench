@@ -1,0 +1,105 @@
+{
+  "tag": "gsq_q3k",
+  "model": "polystrata/qwen4-gsq-rco-q3_k",
+  "timestamp": "2026-12-18 01:31:08",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Codebase Exploration (Read-Only)",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 66.0,
+      "npm_test_rc": 0,
+      "tests_pass": 4,
+      "tests_fail": 0,
+      "files_changed": [],
+      "diff_stat": "",
+      "strata": {
+        "calls": 6,
+        "gen_tokens": 4595,
+        "prompt_tokens": 68884,
+        "avg_tps": 98.1,
+        "draft_acc": 2705,
+        "draft_tot": 4020
+      },
+      "output_preview": "The part with the HTTP server looks like `opencode-sandbox`. Let me read those files first, and check the other sub-projects too.\nSekarang cek sekilas file di root untuk konteks keseluruhan (script benchmark), tanpa mengubah apa pun.\nSelesai \u2014 tidak ada file yang saya ubah (semua interaksi bersifat read-only). Berikut hasilnya.\n\n## Struktur Proyek\n\nRepo ini adalah **harness benchmark** untuk menguji coding agent (OpenCode) di model lokal:\n\n| Bagian | Peran |\n|---|---|\n| `run_opencode_bench.py`, `bench-llamacpp.sh`, `run-*.sh` | Harness: menjalankan skenario uji, collect hasil ke `opencode-benc"
+    },
+    {
+      "id": "S2",
+      "title": "Debugging 2 Real Bugs + Unit Tests",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 63.8,
+      "npm_test_rc": 0,
+      "tests_pass": 7,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M tests/ledger.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 13 +++++++-----\n tests/ledger.test.ts | 60 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 2 files changed, 68 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 12,
+        "gen_tokens": 4929,
+        "prompt_tokens": 167211,
+        "avg_tps": 106.0,
+        "draft_acc": 3332,
+        "draft_tot": 4095
+      },
+      "output_preview": "I found both bugs in `ledger.ts`. Let me check the rest of the project structure.\nRoot causes identified. Both bugs are in `src/ledger.ts`:\n\n1. **Query range + tag filter (lines 75\u201379):**\n   - `to` is exclusive: `!(e.date < filter.to)` means transactions where `date == filter.to` get filtered out, even though `types.ts` documents `to` as inclusive.\n   - Tag comparison is case-sensitive (`e.tags.includes(filter.tag)`).\n2. **Budget 0 (line 110):** `stats.total / limit * 100` \u2192 when `limit === 0`, you get `NaN` (0/0) or `Infinity` (x/0).\n\nApplying fixes now:\nNow adding regression tests:\nMy fix se"
+    },
+    {
+      "id": "S3",
+      "title": "Add HTTP Endpoint + E2E Test",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 97.9,
+      "npm_test_rc": 0,
+      "tests_pass": 14,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 13 +++++++-----\n src/server.ts        | 37 ++++++++++++++++++++++++++++++++\n tests/ledger.test.ts | 60 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 3 files changed, 105 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 12,
+        "gen_tokens": 8077,
+        "prompt_tokens": 206912,
+        "avg_tps": 104.6,
+        "draft_acc": 5435,
+        "draft_tot": 6715
+      },
+      "output_preview": "Saya akan mulai dengan Exploring struktur codebase untuk memahami proyek.\nProyek yang relevan tampaknya ada di `opencode-sandbox`. Mari kita periksa strukturnya.\nMari saya baca semua file yang relevan.\nSekarang saya understanding codebase dengan jelas. Proyeknya adalah `opencode-sandbox`, memiliki `src/server.ts` (HTTP server), `src/report.ts` (`generateDetailedReport`), dan `src/ledger.ts`. Saya akan memeriksa versi Node dan tsconfig, serta membuat endpoint dan tes.\nNode 24 dengan TypeScript native, tanpa dependensi eksternal. Sekarang saya akan mengimplementasikan endpoint `GET /report/:mont"
+    },
+    {
+      "id": "S4",
+      "title": "Refactor Monolithic report.ts",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 122.5,
+      "npm_test_rc": 0,
+      "tests_pass": 14,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/report.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        |  13 ++--\n src/report.ts        | 192 ++++++++++++++++++++++++++++++++++-----------------\n src/server.ts        |  37 ++++++++++\n tests/ledger.test.ts |  60 ++++++++++++++++\n 4 files changed, 234 insertions(+), 68 deletions(-)",
+      "strata": {
+        "calls": 13,
+        "gen_tokens": 10787,
+        "prompt_tokens": 205466,
+        "avg_tps": 107.3,
+        "draft_acc": 7169,
+        "draft_tot": 8964
+      },
+      "output_preview": "File itu tidak ada di direktori kerja. Biar saya cari dulu.\nDitemukan di `opencode-sandbox`. Biar saya periksa types dan tests dulu untuk memahami kontrak yang harus dipertahankan.\nKontraknya jelas: `generateDetailedReport(summary, expenses, options)` harus mengembalikan output yang identik, dan tes mengimpor hanya dari `src/report.ts`. Strategi saya: (1) ambil snapshot output saat ini sebagai baseline, (2) refactor, (3) bandingkan snapshot dan jalankan tes.\nBaseline: 14 tes lolos. Sekarang ambil snapshot output sebelum refactor, mencakup banyak kombinasi opsi dan edge case:\nBaseline telah dic"
+    }
+  ]
+}

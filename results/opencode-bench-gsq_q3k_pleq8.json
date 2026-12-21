@@ -1,0 +1,105 @@
+{
+  "tag": "gsq_q3k_pleq8",
+  "model": "polystrata/qwen4-gsq-rco-q3_k",
+  "timestamp": "2026-12-18 19:18:53",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Codebase Exploration (Read-Only)",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 95.8,
+      "npm_test_rc": 0,
+      "tests_pass": 4,
+      "tests_fail": 0,
+      "files_changed": [],
+      "diff_stat": "",
+      "strata": {
+        "calls": 9,
+        "gen_tokens": 7440,
+        "prompt_tokens": 114796,
+        "avg_tps": 103.1,
+        "draft_acc": 4633,
+        "draft_tot": 6515
+      },
+      "output_preview": "I've finished reading all the source code for `opencode-sandbox` (the \"expense-ledger-sandbox\" project). To understand the context of its usage, let me check the tests, README, and the top-level benchmark scripts.\nI've got the big picture. To quote line numbers accurately, let me re-read the remaining source files one more time:\nSaya sudah membaca seluruh proyek tanpa mengubah file apa pun. Berikut hasilnya.\n\n## Struktur proyek\n\nWorkspace `benchmark-llm/` adalah harness benchmarking LLM lokal. Komponennya:\n\n- **`run_opencode_bench.py`** \u2014 harness utama: menjalankan OpenCode headless terhadap 4"
+    },
+    {
+      "id": "S2",
+      "title": "Debugging 2 Real Bugs + Unit Tests",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 100.0,
+      "npm_test_rc": 0,
+      "tests_pass": 7,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M tests/ledger.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 15 ++++++++----\n tests/ledger.test.ts | 67 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 2 files changed, 77 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 10,
+        "gen_tokens": 8476,
+        "prompt_tokens": 171023,
+        "avg_tps": 105.5,
+        "draft_acc": 5604,
+        "draft_tot": 6955
+      },
+      "output_preview": "The user's bug report mentions `ledger.query`, `setBudget`, `getMonthlySummary`. Let me search for this code in the workspace.\nProyeknya ada di `opencode-sandbox/` (proyek TypeScript \"Expense Ledger\"). Mari kita baca file-file yang relevan.\nSaya sudah menemukan kedua bug di `src/ledger.ts`. Pertama, saya akan memeriksa file pendukung untuk melihat apakah ada logika yang duplikat, serta membaca README untuk konteks yang diharapkan.\nSemua konteks telah dikumpulkan. Kedua bug berada di `src/ledger.ts`:\n\n1. **Bug 1** \u2014 `query()` (baris 75\u201379):\n   - **1a**: `!(e.date < filter.to)` \u2261 `e.date >= filt"
+    },
+    {
+      "id": "S3",
+      "title": "Add HTTP Endpoint + E2E Test",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 70.6,
+      "npm_test_rc": 0,
+      "tests_pass": 13,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 15 ++++++++----\n src/server.ts        | 31 ++++++++++++++++++++++++\n tests/ledger.test.ts | 67 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 3 files changed, 108 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 14,
+        "gen_tokens": 5501,
+        "prompt_tokens": 234653,
+        "avg_tps": 108.8,
+        "draft_acc": 3650,
+        "draft_tot": 4377
+      },
+      "output_preview": "Sekarang saya tambahkan endpoint `/report/:month` di `server.ts`:\nNext, I'll create the end-to-end test file:\nLet me verify the exact headings in report.ts before running tests:\nThe heading is actually `## Spending Anomalies` \u2014 my first version was right. Reverting:\nSekara jalankan tes:\nSemua tes lulus (13/13). Ringkasan perubahan:\n\n**`opencode-sandbox/src/server.ts`**\n- Import `generateDetailedReport` dari `./report.ts` dan tambah helper `sendText` untuk respons non-JSON.\n- Tambah route `GET /report/:month` (pola `/^\\/report\\/(\\d{4}-\\d{2})$/`):\n  - `format` \u2014 `markdown` (default) atau `csv`; "
+    },
+    {
+      "id": "S4",
+      "title": "Refactor Monolithic report.ts",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 191.1,
+      "npm_test_rc": 0,
+      "tests_pass": 13,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/report.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        |  15 +++--\n src/report.ts        | 152 ++++++++++++++++++++++++++++++++-------------------\n src/server.ts        |  31 +++++++++++\n tests/ledger.test.ts |  67 +++++++++++++++++++++++\n 4 files changed, 203 insertions(+), 62 deletions(-)",
+      "strata": {
+        "calls": 18,
+        "gen_tokens": 17643,
+        "prompt_tokens": 517850,
+        "avg_tps": 110.8,
+        "draft_acc": 11974,
+        "draft_tot": 14698
+      },
+      "output_preview": "I'll start by exploring the codebase to understand the current structure.\nThe `src/report.ts` file doesn't exist at the expected path. Let me search for it and any TypeScript files in the project.\nFound it. The project is in `opencode-sandbox`. Let me read the relevant files.\nNow let me look at the tests and the rest of the source files to understand the full picture.\nLet me run the tests first to establish a baseline, and check the remaining source files.\nAll 13 tests pass at baseline. Now let me check the Node version to understand how TypeScript is being handled, so I can set up a byte-exac"
+    }
+  ]
+}

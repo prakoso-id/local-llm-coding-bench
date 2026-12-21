@@ -1,0 +1,109 @@
+{
+  "tag": "betelgeuse_gsq_q3k",
+  "model": "polystrata/sc117-qwen4-betelgeuse",
+  "timestamp": "2026-12-21 20:26:34",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Codebase Exploration (Read-Only)",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 126.2,
+      "npm_test_rc": 0,
+      "tests_pass": 4,
+      "tests_fail": 0,
+      "files_changed": [],
+      "diff_stat": "",
+      "strata": {
+        "calls": 9,
+        "gen_tokens": 5485,
+        "prompt_tokens": 20097,
+        "avg_tps": 57.0,
+        "prompt_tps": 726.4,
+        "draft_acc": 0,
+        "draft_tot": 0
+      },
+      "output_preview": "Saya akan menjelajahi struktur proyek secara menyeluruh. Mulai dari file-file utama di root dan direktori utama.\nSaya telah mengidentifikasi bahwa \"proyek\" yang dimaksud dalam konteks ini adalah **opencode-sandbox** (proyek yang diuji oleh harness `run_opencode_bench.py`, skenario S1). Saya akan membaca semua file sumbernya.\nTerakhir, saya cek tests dan konfigurasi untuk melengkapi gambaran.\nSelesai \u2014 saya hanya membaca file, tidak ada yang diubah. Berikut hasilnya.\n\n## Konteks Workspace\n\nRoot `/home/prakoso-dev/benchmark-llm` berisi harness benchmark (`run_opencode_bench.py`, script `run-*.sh"
+    },
+    {
+      "id": "S2",
+      "title": "Debugging 2 Real Bugs + Unit Tests",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 167.9,
+      "npm_test_rc": 0,
+      "tests_pass": 8,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M tests/ledger.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 28 ++++++++++++++----\n tests/ledger.test.ts | 83 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 2 files changed, 106 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 13,
+        "gen_tokens": 8639,
+        "prompt_tokens": 17515,
+        "avg_tps": 61.6,
+        "prompt_tps": 717.1,
+        "draft_acc": 0,
+        "draft_tot": 0
+      },
+      "output_preview": "Saya sudah menemukan root cause-nya \u2014 bug-nya bahkan ditandai dengan komentar di `src/ledger.ts`. Saya akan memeriksa `server.ts` dan git log untuk konteks sebelum melakukan perbaikan.\nKonteks lengkap. Root cause sudah terlihat jelas di `src/ledger.ts`. Mari jalankan baseline test terlebih dahulu, lalu terapkan perbaikan.\nBaseline hijau (4 test). Sekarang perbaikan.\n\n## Root Cause\n\n**Bug 1 \u2014 `src/ledger.ts` `query()`:**\n- Baris 77: `!(e.date < filter.to)` \u2261 `e.date >= filter.to` \u2192 transaksi tepat di tanggal `to` **dikeluarkan**, padahal `ExpenseFilter.to` didokumentasikan *inclusive* di `types"
+    },
+    {
+      "id": "S3",
+      "title": "Add HTTP Endpoint + E2E Test",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 409.0,
+      "npm_test_rc": 0,
+      "tests_pass": 15,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 28 ++++++++++++++----\n src/server.ts        | 31 ++++++++++++++++++++\n tests/ledger.test.ts | 83 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 3 files changed, 137 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 29,
+        "gen_tokens": 24408,
+        "prompt_tokens": 29195,
+        "avg_tps": 67.1,
+        "prompt_tps": 709.7,
+        "draft_acc": 0,
+        "draft_tot": 0
+      },
+      "output_preview": "Saya telah memahami struktur proyek (`opencode-sandbox`): server HTTP native, `generateDetailedReport` di `src/report.ts`, dan test menggunakan `node --test` dengan TypeScript. Mari saya periksa baseline terlebih dahulu.\nBaseline hijau (8 tes). Sekarang saya tambahkan endpoint `GET /report/:month` di `src/server.ts`:\nSekarang tambahkan helper teks dan rute laporan:\nSekarang buat file test end-to-end:\nSaya akan memperkuat assertion pada bagian anomali agar lebih robust:\nFile itu sendiri terlihat valid \u2014 error parse mungkin berasal dari bagian yang lebih awal. Saya periksa seluruh file:\nFile\u770b\u8d77\u6765\u6709"
+    },
+    {
+      "id": "S4",
+      "title": "Refactor Monolithic report.ts",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 297.3,
+      "npm_test_rc": 0,
+      "tests_pass": 15,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/report.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        |  28 +++++-\n src/report.ts        | 273 ++++++++++++++++++++++++++++++++++-----------------\n src/server.ts        |  31 ++++++\n tests/ledger.test.ts |  83 ++++++++++++++++\n 4 files changed, 319 insertions(+), 96 deletions(-)",
+      "strata": {
+        "calls": 18,
+        "gen_tokens": 18891,
+        "prompt_tokens": 34272,
+        "avg_tps": 72.7,
+        "prompt_tps": 1017.3,
+        "draft_acc": 0,
+        "draft_tot": 0
+      },
+      "output_preview": "There's no `src/report.ts` at the root. Let me search for it.\nFound the project at `opencode-sandbox`. Let me look at the types and tests.\nLet me look at the test files to understand what behavior must be preserved.\nNow I understand the structure. Let me run the tests first to establish a baseline before refactoring.\nAll 15 tests pass. Before refactoring, I'll record the exact output of the current implementation so I can prove that the output hasn't changed byte-for-byte. First, let me check the ledger's API (to find out whether the expense ID is deterministic):\nSince the expense IDs are `ran"
+    }
+  ]
+}

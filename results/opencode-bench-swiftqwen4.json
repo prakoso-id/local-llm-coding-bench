@@ -1,0 +1,105 @@
+{
+  "tag": "swiftqwen4",
+  "model": "polystrata/swift-qwen4-35b-a3b-iq4_xs",
+  "timestamp": "2026-12-16 02:31:14",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Codebase Exploration (Read-Only)",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 67.5,
+      "npm_test_rc": 0,
+      "tests_pass": 4,
+      "tests_fail": 0,
+      "files_changed": [],
+      "diff_stat": "",
+      "strata": {
+        "calls": 7,
+        "gen_tokens": 4621,
+        "prompt_tokens": 72981,
+        "avg_tps": 92.7,
+        "draft_acc": 2751,
+        "draft_tot": 3568
+      },
+      "output_preview": "Subproyek dengan alur HTTP server \u2192 storage/report adalah `opencode-sandbox`. Saya pelajari struktur dan file-file source-nya.\nDua file terakhir belum saya baca (validator & test lainnya) \u2014 saya lengkapi dulu.\nSemua sudah saya pelajari \u2014 tidak ada file yang diubah. Berikut hasilnya.\n\n# Alur Utama: HTTP Server \u2192 Storage/Report\n\nProyek yang relevan adalah **`opencode-sandbox`** \u2014 mini app TypeScript \"Expense Ledger\" tanpa dependensi eksternal (Node native TS, tes via `node --test`). Arsitekturnya 4 lapis:\n\n**1. Entry point & HTTP layer \u2014 `src/server.ts`**\n- Saat dijalankan langsung (baris 70\u201377)"
+    },
+    {
+      "id": "S2",
+      "title": "Debugging 2 Real Bugs + Unit Tests",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 91.8,
+      "npm_test_rc": 0,
+      "tests_pass": 7,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M tests/ledger.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 17 ++++++++++++-----\n tests/ledger.test.ts | 47 +++++++++++++++++++++++++++++++++++++++++++++++\n 2 files changed, 59 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 16,
+        "gen_tokens": 5975,
+        "prompt_tokens": 284691,
+        "avg_tps": 87.2,
+        "draft_acc": 3590,
+        "draft_tot": 4280
+      },
+      "output_preview": "The project is in `opencode-sandbox/`. Let me read the source files.\nLet me check the README and remaining project files for any expected behavior guidance.\nBoth bugs are confirmed in `src/ledger.ts`. Let me check `storage.ts` for any duplicated filter logic, then apply fixes.\nRoot cause identified \u2014 everything is in `ExpenseLedger` (`src/ledger.ts`):\n\n1. **Bug 1a**: `if (filter.to && !(e.date < filter.to)) return false;` \u2014 the negation of `<` becomes `e.date >= filter.to`, so items with `e.date === filter.to` get dropped. Since the spec in `types.ts` states that `to` is **inclusive**, the che"
+    },
+    {
+      "id": "S3",
+      "title": "Add HTTP Endpoint + E2E Test",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 106.4,
+      "npm_test_rc": 0,
+      "tests_pass": 12,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 17 ++++++++++++-----\n src/server.ts        | 23 +++++++++++++++++++++++\n tests/ledger.test.ts | 47 +++++++++++++++++++++++++++++++++++++++++++++++\n 3 files changed, 82 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 20,
+        "gen_tokens": 5374,
+        "prompt_tokens": 290813,
+        "avg_tps": 93.0,
+        "draft_acc": 3273,
+        "draft_tot": 3847
+      },
+      "output_preview": "Now I've got the full picture. The project is in `opencode-sandbox`. I'll add the endpoint and tests.\nSekarang test end-to-end:\nThe first test forgot `anomalies=true`. Fix:\nAll subtests pass, but there's a bug: the report handler doesn't `return`, so execution falls through to the 404 handler causing `ERR_HTTP_HEADERS_SENT`. Fixing:\nThe report handler was missing a `return`, causing fall-through to the 404 handler (double `writeHead` \u2192 `ERR_HTTP_HEADERS_SENT`). Re-running:\nSemua selesai \u2014 12/12 test lulus. Ringkasan perubahan:\n\n**`src/server.ts`** \u2014 endpoint baru:\n- `GET /report/:month` (pola "
+    },
+    {
+      "id": "S4",
+      "title": "Refactor Monolithic report.ts",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 165.4,
+      "npm_test_rc": 0,
+      "tests_pass": 12,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/report.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        |  17 ++--\n src/report.ts        | 220 ++++++++++++++++++++++++++++++---------------------\n src/server.ts        |  23 ++++++\n tests/ledger.test.ts |  47 +++++++++++\n 4 files changed, 211 insertions(+), 96 deletions(-)",
+      "strata": {
+        "calls": 23,
+        "gen_tokens": 12720,
+        "prompt_tokens": 439312,
+        "avg_tps": 93.4,
+        "draft_acc": 8166,
+        "draft_tot": 9323
+      },
+      "output_preview": "Baseline: All 12 tests pass. Before refactoring, in order to be able to prove that the output has not been changed, I'll get a golden output of `generateDetailedReport` using various option combinations.\nThe ledger uses `randomUUID`, so CSV output would be non-deterministic across runs. I'll build the inputs directly instead:\nFixing my fixture \u2014 two expenses are missing `tags`:\nBaseline captured. Now let me check the file's line endings before rewriting, then perform the refactor.\nLF endings \u2014 clean. Now the refactor:\nOutput is byte-identical across all option combinations. Now run the tests a"
+    }
+  ]
+}

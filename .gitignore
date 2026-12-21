@@ -1,0 +1,7 @@
+*.gguf
+*.bin
+*.log
+node_modules/
+__pycache__/
+.env
+.DS_Store

@@ -1,0 +1,105 @@
+{
+  "tag": "qwen4base",
+  "model": "polystrata/qwen4-35b-a3b-ud-iq4_xs",
+  "timestamp": "2026-12-16 01:57:28",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Codebase Exploration (Read-Only)",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 62.8,
+      "npm_test_rc": 0,
+      "tests_pass": 4,
+      "tests_fail": 0,
+      "files_changed": [],
+      "diff_stat": "",
+      "strata": {
+        "calls": 7,
+        "gen_tokens": 4001,
+        "prompt_tokens": 71604,
+        "avg_tps": 89.0,
+        "draft_acc": 2262,
+        "draft_tot": 3127
+      },
+      "output_preview": "The source is already read. Let me quickly check the test to see whether `report.ts` is already connected to the server (read-only):\nProyek yang saya pelajari adalah sandbox di `opencode-sandbox/` (projek TypeScript \"expense-ledger-sandbox\" \u2014 satu-satunya aplikasi dengan HTTP server; file-file di root workspace hanya harness benchmark). Tidak ada file yang saya ubah.\n\n## Alur utama: HTTP server \u2192 storage/report\n\n1. **HTTP layer** \u2014 `src/server.ts`\n   - `createLedgerServer(ledger)` membuat `node:http` server dengan routing manual: `GET /health`, `GET /expenses` (query param \u2192 `ledger.query`), `"
+    },
+    {
+      "id": "S2",
+      "title": "Debugging 2 Real Bugs + Unit Tests",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 103.6,
+      "npm_test_rc": 0,
+      "tests_pass": 6,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M tests/ledger.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 22 +++++++++++++++-----\n tests/ledger.test.ts | 58 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 2 files changed, 75 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 20,
+        "gen_tokens": 7326,
+        "prompt_tokens": 281061,
+        "avg_tps": 90.5,
+        "draft_acc": 4646,
+        "draft_tot": 5640
+      },
+      "output_preview": "Root cause ditemukan. Sekarang perbaikan:\nNow add unit tests:\nKode terlihat benar \u2014 saya debug langsung:\nAneh \u2014 hasil isolir menunjukkan `'reimburse'` tidak cocok dengan `'reimburse'`. Cek hex:\nSaya menemukan bug: itu adalah typo dalam data test saya sendiri \u2014 `\"ReImBoUrSe\"` di-lowercase menjadi `\"reimbourse\"` (ada huruf 'o' ekstra), yang tidak cocok dengan tag `\"reimburse\"`. Kodenya sudah benar. Silakan perbaiki test:\nSemua beres \u2014 `npm test` lulus 100% (6/6 tests, 0 fail).\n\n## Root Cause & Perbaikan\n\n**Bug 1 \u2014 `query()` di `src/ledger.ts`**\n- **Tanggal `to` hilang:** filter menggunakan `!(e."
+    },
+    {
+      "id": "S3",
+      "title": "Add HTTP Endpoint + E2E Test",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 102.1,
+      "npm_test_rc": 0,
+      "tests_pass": 12,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 22 +++++++++++++++-----\n src/server.ts        | 37 +++++++++++++++++++++++++++++++++\n tests/ledger.test.ts | 58 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 3 files changed, 112 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 15,
+        "gen_tokens": 7889,
+        "prompt_tokens": 189621,
+        "avg_tps": 95.0,
+        "draft_acc": 5080,
+        "draft_tot": 6074
+      },
+      "output_preview": "Saya menemukan proyek di `opencode-sandbox/`. Sekarang saya cek konfigurasi dan jalankan test baseline dulu.\nBaseline hijau (6 tests lulus), Node 24 mendukung type stripping untuk `node --test`. Sekarang saya tambahkan endpoint di `server.ts`.\nSekarang saya buat test HTTP end-to-end:\nSemua test lulus. Verifikasi type-check cepat untuk memastikan tidak ada error TypeScript:\nTypeScript memang tidak terpasang di proyek ini (test dijalankan via type-stripping Node 24), jadi typecheck dilewati \u2014 konsisten dengan setup proyek. Selesai!\n\n## Ringkasan\n\n**1. `src/server.ts`** \u2014 menambahkan endpoint `GE"
+    },
+    {
+      "id": "S4",
+      "title": "Refactor Monolithic report.ts",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 124.8,
+      "npm_test_rc": 0,
+      "tests_pass": 12,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/report.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        |  22 ++++--\n src/report.ts        | 218 ++++++++++++++++++++++++++++++++++-----------------\n src/server.ts        |  37 +++++++++\n tests/ledger.test.ts |  58 ++++++++++++++\n 4 files changed, 257 insertions(+), 78 deletions(-)",
+      "strata": {
+        "calls": 25,
+        "gen_tokens": 8852,
+        "prompt_tokens": 419365,
+        "avg_tps": 92.9,
+        "draft_acc": 5521,
+        "draft_tot": 6862
+      },
+      "output_preview": "Sandbox `opencode-sandbox/` berisi proyek TS lengkap. Sebelum mengubah apa pun, saya akan mengambil snapshot dasar dari output saat ini agar saya dapat membuktikan hasilnya tidak berubah setelah refactor.\nAda pekerjaan yang belum diselesaikan pengguna di `ledger.ts`/`server.ts`/pengujian \u2014 saya akan meninggalkan semua itu apa adanya dan hanya akan menyentuh `src/report.ts`. Sekarang, baseline snapshot:\n`setBudgets` tidak ada di ledger \u2014 memperbaiki skrip snapshot, lalu menjalankan dasar:\nBaseline disimpan. Sekarang menulis ulang `src/report.ts` dengan helper yang terpisah:\nSekarang memverifika"
+    }
+  ]
+}

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Benchmark Lokal OpenCode · Keluarga Qwen4-35B-A3B</title>
+<style>
+  :root {
+    --bg: #141820;
+    --card: #1c222d;
+    --soft: #232a37;
+    --border: #2d3646;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --green: #6ee7b7;
+    --green-bg: rgba(110, 231, 183, 0.09);
+    --blue: #7dd3fc;
+    --blue-bg: rgba(125, 211, 252, 0.09);
+    --amber: #fcd34d;
+    --amber-bg: rgba(252, 211, 77, 0.09);
+    --purple: #c4b5fd;
+    --purple-bg: rgba(196, 181, 253, 0.10);
+    --pink: #f9a8d4;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 28px 16px 56px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+
+  .hero, section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  }
+  .hero { text-align: center; }
+
+  .pill {
+    display: inline-block; font-size: 12px; font-weight: 600;
+    padding: 4px 12px; border-radius: 999px;
+    background: var(--green-bg); color: var(--green);
+    border: 1px solid rgba(110, 231, 183, 0.24); margin-bottom: 10px;
+  }
+  .tag-prec {
+    display: inline-block; font-size: 11px; font-weight: 700; font-family: var(--mono);
+    padding: 2px 8px; border-radius: 6px; vertical-align: middle; margin-left: 6px;
+    background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(125,211,252,0.3);
+  }
+
+  h1 { font-size: 25px; line-height: 1.25; margin-bottom: 8px; color: #f8fafc; }
+  h2 { font-size: 18px; margin-bottom: 10px; color: #f8fafc; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  h3 { font-size: 13.5px; margin: 18px 0 8px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.04em; }
+  p { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+  p:last-child { margin-bottom: 0; }
+  .lead { font-size: 14.5px; color: #cbd5e1; max-width: 64ch; margin: 0 auto; }
+  .lead strong { color: var(--green); }
+
+  /* KPI Grid */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 18px; text-align: center; }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    background: var(--soft); border: 1px solid var(--border);
+    border-radius: 13px; padding: 12px 8px;
+  }
+  .stat.win { background: var(--green-bg); border-color: rgba(110, 231, 183, 0.38); }
+  .stat .label { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+  .stat .num { font-size: 21px; font-weight: 800; font-family: var(--mono); margin: 4px 0 2px; color: #f8fafc; }
+  .stat.win .num { color: var(--green); }
+  .stat .note { font-size: 11px; color: var(--muted); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--border); }
+  th { font-size: 10.5px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+  tbody tr:last-child td { border-bottom: none; }
+  tr.hl td { background: rgba(110, 231, 183, 0.06); }
+  .mono { font-family: var(--mono); }
+  .pass {
+    display: inline-block; padding: 2px 7px; border-radius: 6px;
+    font-size: 10.5px; font-weight: 700; font-family: var(--mono);
+    background: var(--green-bg); color: var(--green); border: 1px solid rgba(110, 231, 183, 0.3);
+  }
+  .g-val { color: var(--green); font-weight: 700; }
+  .b-val { color: var(--blue); font-weight: 700; }
+  .a-val { color: var(--amber); font-weight: 700; }
+  .p-val { color: var(--purple); font-weight: 700; }
+  .pk-val { color: var(--pink); font-weight: 700; }
+
+  /* Collapsible glossary */
+  details {
+    margin-top: 14px; background: var(--soft); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 15px;
+  }
+  summary {
+    cursor: pointer; font-size: 13px; font-weight: 600; color: var(--blue);
+    list-style: none; display: flex; justify-content: space-between; align-items: center;
+  }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary { margin-bottom: 10px; }
+  details ul { padding-left: 16px; font-size: 12.5px; color: #cbd5e1; }
+  details li { margin-bottom: 5px; }
+  details li:last-child { margin-bottom: 0; }
+
+  /* Bars */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--muted); margin-bottom: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .bar-group { margin: 8px 0 18px; }
+  .bar-block { margin-bottom: 12px; }
+  .bar-lbl { font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 5px; }
+  .bar-row { display: grid; grid-template-columns: 108px 1fr 56px; align-items: center; gap: 10px; margin-bottom: 4px; font-size: 11.5px; color: var(--muted); }
+  .track { height: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 4px; }
+  .fill.g { background: #6ee7b7; }
+  .fill.b { background: #7dd3fc; }
+  .fill.a { background: #fcd34d; }
+  .fill.p { background: #c4b5fd; }
+  .fill.pk { background: #f9a8d4; }
+  .bar-num { text-align: right; font-family: var(--mono); font-weight: 700; color: #e2e8f0; }
+
+  /* Boxes */
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+  @media (max-width: 680px) { .cols3 { grid-template-columns: 1fr; } }
+  .box {
+    background: var(--soft); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px;
+  }
+  .box.win { background: var(--green-bg); border-color: rgba(110, 231, 183, 0.34); }
+  .box h4 { font-size: 14px; color: #f1f5f9; margin-bottom: 8px; }
+  .box ul { padding-left: 16px; font-size: 12.5px; color: #cbd5e1; }
+  .box li { margin-bottom: 5px; }
+  .box li:last-child { margin-bottom: 0; }
+
+  code { font-family: var(--mono); font-size: 0.9em; background: rgba(148,163,184,0.14); padding: 1px 5px; border-radius: 4px; color: #e2e8f0; }
+  footer { text-align: center; color: var(--muted); font-size: 11.5px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="pill">Benchmark Lokal OpenCode · PolyStrata 512K + MTP · 18 Des 2026</span>
+    <h1>Adu 5 Varian Qwen4-35B-A3B di RTX 3060 Ti 8 GB</h1>
+    <p class="lead">
+      Uji kerja coding otomatis di <strong>RTX 3060 Ti 8 GB · RAM 32 GB · PolyStrata 512K</strong> (0 bantuan manusia).
+      Semua 5 model lulus <strong>4/4 skenario (100% PASS)</strong> — dengan <strong>GSQ-RCO Q3_K</strong> menembus <strong>104.7 tok/s</strong>!
+    </p>
+
+    <div class="stats">
+      <div class="stat win">
+        <div class="label">GSQ-RCO Q3_K</div>
+        <div class="num">5m 50s</div>
+        <div class="note">104.7 t/s · 43 calls</div>
+      </div>
+      <div class="stat">
+        <div class="label">Qwen4 Base</div>
+        <div class="num" style="color:var(--blue)">6m 33s</div>
+        <div class="note">92.2 t/s · 67 calls</div>
+      </div>
+      <div class="stat">
+        <div class="label">ThinkingCap</div>
+        <div class="num" style="color:var(--amber)">6m 53s</div>
+        <div class="note">83.8 t/s · 54 calls</div>
+      </div>
+      <div class="stat">
+        <div class="label">SC117 Ablit.</div>
+        <div class="num" style="color:var(--purple)">7m 08s</div>
+        <div class="note">87.2 t/s · 17/17 tes</div>
+      </div>
+      <div class="stat">
+        <div class="label">Swift-Qwen4</div>
+        <div class="num" style="color:var(--pink)">7m 11s</div>
+        <div class="note">91.9 t/s · MTP 84.6%</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. HASIL LOKAL OPENCODE -->
+  <section>
+    <h2>1. Hasil Uji Lokal di OpenCode <span class="tag-prec">PolyStrata 512K + MTP</span></h2>
+    <p>Dijalankan otomatis via <code>opencode run --auto</code> pada proyek TypeScript nyata (<code>expense-ledger-sandbox</code>) dengan <strong>0 bantuan manusia</strong>.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Metrik (S1–S4)</th>
+            <th>GSQ-RCO Q3_K</th>
+            <th>Qwen4 Base</th>
+            <th>ThinkingCap</th>
+            <th>SC117 Ablit.</th>
+            <th>Swift-Qwen4</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Kelulusan</td>
+            <td><span class="pass">4/4 PASS</span></td>
+            <td><span class="pass">4/4 PASS</span></td>
+            <td><span class="pass">4/4 PASS</span></td>
+            <td><span class="pass">4/4 PASS</span></td>
+            <td><span class="pass">4/4 PASS</span></td>
+          </tr>
+          <tr class="hl">
+            <td>Total Waktu</td>
+            <td class="mono g-val">5m 50s</td>
+            <td class="mono b-val">6m 33s</td>
+            <td class="mono">6m 53s</td>
+            <td class="mono">7m 08s</td>
+            <td class="mono">7m 11s</td>
+          </tr>
+          <tr>
+            <td>Decode Speed</td>
+            <td class="mono g-val">104.7 t/s</td>
+            <td class="mono b-val">92.2 t/s</td>
+            <td class="mono">83.8 t/s</td>
+            <td class="mono">87.2 t/s</td>
+            <td class="mono">91.9 t/s</td>
+          </tr>
+          <tr>
+            <td>Peak Decode</td>
+            <td class="mono g-val">126.7 t/s</td>
+            <td class="mono">95.0 t/s</td>
+            <td class="mono">85.0 t/s</td>
+            <td class="mono">89.8 t/s</td>
+            <td class="mono">93.4 t/s</td>
+          </tr>
+          <tr>
+            <td>Prompt Prefill</td>
+            <td class="mono g-val">1,101 t/s</td>
+            <td class="mono">919.6 t/s</td>
+            <td class="mono a-val">~830 (est.)</td>
+            <td class="mono p-val">948.0 t/s</td>
+            <td class="mono b-val">960.7 t/s</td>
+          </tr>
+          <tr>
+            <td>MTP Accept</td>
+            <td class="mono">78.3%</td>
+            <td class="mono">80.7%</td>
+            <td class="mono">78.8%</td>
+            <td class="mono">80.5%</td>
+            <td class="mono pk-val">84.6%</td>
+          </tr>
+          <tr>
+            <td>Pinned RAM</td>
+            <td class="mono g-val">11.4 GiB</td>
+            <td class="mono">15.4 GiB</td>
+            <td class="mono">15.4 GiB</td>
+            <td class="mono">15.4 GiB</td>
+            <td class="mono">15.4 GiB</td>
+          </tr>
+          <tr>
+            <td>LLM Calls</td>
+            <td class="mono g-val">43 calls</td>
+            <td class="mono">67 calls</td>
+            <td class="mono a-val">54 calls</td>
+            <td class="mono">56 calls</td>
+            <td class="mono">66 calls</td>
+          </tr>
+          <tr>
+            <td>Total Tes Lulus</td>
+            <td class="mono">14/14</td>
+            <td class="mono">12/12</td>
+            <td class="mono">12/12</td>
+            <td class="mono p-val">17/17</td>
+            <td class="mono">12/12</td>
+          </tr>
+          <tr>
+            <td>Diff Akhir</td>
+            <td class="mono">+234 / -68</td>
+            <td class="mono">+257 / -78</td>
+            <td class="mono">+222 / -68</td>
+            <td class="mono">+253 / -76</td>
+            <td class="mono pk-val">+211 / -96</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details>
+      <summary>Arti Setiap Metrik (klik untuk buka/tutup) <span>▾</span></summary>
+      <ul>
+        <li><strong>Total Waktu:</strong> Waktu nyata dari awal S1 sampai akhir S4 (baca kode, ngetik, tool, run test).</li>
+        <li><strong>Decode Speed:</strong> Kecepatan model mengetik jawaban/kode (token/detik; 1 token ≈ ¾ kata).</li>
+        <li><strong>Prompt Prefill:</strong> Kecepatan model membaca kode, instruksi, dan output terminal sebelum menjawab.</li>
+        <li><strong>MTP Accept:</strong> Persentase tebakan multi-kata yang diterima tanpa menurunkan akurasi.</li>
+        <li><strong>Pinned RAM:</strong> Memori RAM CPU untuk expert MoE di luar VRAM 8 GB (<code>GSQ-RCO Q3_K</code> paling hemat: 11.4 GiB!).</li>
+        <li><strong>LLM Calls &amp; Diff:</strong> Jumlah bolak-balik agent serta total baris kode yang ditambah/dihapus.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 2. RINCIAN PER SKENARIO + AKURASI -->
+  <section>
+    <h2>2. Rincian per Skenario (Kecepatan &amp; Akurasi)</h2>
+
+    <div class="legend">
+      <span><i class="dot" style="background:#6ee7b7"></i>GSQ-RCO Q3_K</span>
+      <span><i class="dot" style="background:#7dd3fc"></i>Qwen4 Base</span>
+      <span><i class="dot" style="background:#fcd34d"></i>ThinkingCap</span>
+      <span><i class="dot" style="background:#c4b5fd"></i>SC117 Abliterated</span>
+      <span><i class="dot" style="background:#f9a8d4"></i>Swift-Qwen4</span>
+    </div>
+
+    <div class="bar-group">
+      <div class="bar-block">
+        <div class="bar-lbl">S1 · Eksplorasi Codebase (Read-Only)</div>
+        <div class="bar-row"><span>GSQ-RCO Q3_K</span><div class="track"><div class="fill g" style="width:35.8%"></div></div><span class="bar-num">66.0s</span></div>
+        <div class="bar-row"><span>Qwen4 Base</span><div class="track"><div class="fill b" style="width:34.1%"></div></div><span class="bar-num">62.8s</span></div>
+        <div class="bar-row"><span>ThinkingCap</span><div class="track"><div class="fill a" style="width:33.0%"></div></div><span class="bar-num">60.8s</span></div>
+        <div class="bar-row"><span>SC117 Ablit.</span><div class="track"><div class="fill p" style="width:37.9%"></div></div><span class="bar-num">69.7s</span></div>
+        <div class="bar-row"><span>Swift-Qwen4</span><div class="track"><div class="fill pk" style="width:36.7%"></div></div><span class="bar-num">67.5s</span></div>
+      </div>
+      <div class="bar-block">
+        <div class="bar-lbl">S2 · Debugging 2 Bug + Unit Test</div>
+        <div class="bar-row"><span>GSQ-RCO Q3_K</span><div class="track"><div class="fill g" style="width:34.7%"></div></div><span class="bar-num g-val">63.8s</span></div>
+        <div class="bar-row"><span>Qwen4 Base</span><div class="track"><div class="fill b" style="width:56.3%"></div></div><span class="bar-num">103.6s</span></div>
+        <div class="bar-row"><span>ThinkingCap</span><div class="track"><div class="fill a" style="width:71.3%"></div></div><span class="bar-num">131.3s</span></div>
+        <div class="bar-row"><span>SC117 Ablit.</span><div class="track"><div class="fill p" style="width:100%"></div></div><span class="bar-num">184.1s</span></div>
+        <div class="bar-row"><span>Swift-Qwen4</span><div class="track"><div class="fill pk" style="width:49.9%"></div></div><span class="bar-num">91.8s</span></div>
+      </div>
+      <div class="bar-block">
+        <div class="bar-lbl">S3 · Tambah Endpoint <code>GET /report/:month</code> + E2E Test</div>
+        <div class="bar-row"><span>GSQ-RCO Q3_K</span><div class="track"><div class="fill g" style="width:53.2%"></div></div><span class="bar-num">97.9s</span></div>
+        <div class="bar-row"><span>Qwen4 Base</span><div class="track"><div class="fill b" style="width:55.5%"></div></div><span class="bar-num">102.1s</span></div>
+        <div class="bar-row"><span>ThinkingCap</span><div class="track"><div class="fill a" style="width:42.1%"></div></div><span class="bar-num a-val">77.5s</span></div>
+        <div class="bar-row"><span>SC117 Ablit.</span><div class="track"><div class="fill p" style="width:50.7%"></div></div><span class="bar-num">93.3s</span></div>
+        <div class="bar-row"><span>Swift-Qwen4</span><div class="track"><div class="fill pk" style="width:57.8%"></div></div><span class="bar-num">106.4s</span></div>
+      </div>
+      <div class="bar-block">
+        <div class="bar-lbl">S4 · Refactor Monolitik <code>src/report.ts</code></div>
+        <div class="bar-row"><span>GSQ-RCO Q3_K</span><div class="track"><div class="fill g" style="width:66.5%"></div></div><span class="bar-num">122.5s</span></div>
+        <div class="bar-row"><span>Qwen4 Base</span><div class="track"><div class="fill b" style="width:67.8%"></div></div><span class="bar-num">124.8s</span></div>
+        <div class="bar-row"><span>ThinkingCap</span><div class="track"><div class="fill a" style="width:77.7%"></div></div><span class="bar-num">143.1s</span></div>
+        <div class="bar-row"><span>SC117 Ablit.</span><div class="track"><div class="fill p" style="width:44.0%"></div></div><span class="bar-num p-val">81.0s</span></div>
+        <div class="bar-row"><span>Swift-Qwen4</span><div class="track"><div class="fill pk" style="width:89.8%"></div></div><span class="bar-num">165.4s</span></div>
+      </div>
+    </div>
+
+    <h3>Ringkasan Akurasi &amp; Kualitas Eksekusi</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Indikator</th><th>GSQ-RCO Q3_K</th><th>Qwen4 Base</th><th>ThinkingCap</th><th>SC117 Ablit.</th><th>Swift-Qwen4</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td><strong>Akurasi Akhir</strong></td>
+            <td class="mono g-val">100% (14/14)</td>
+            <td class="mono b-val">100% (12/12)</td>
+            <td class="mono a-val">100% (12/12)</td>
+            <td class="mono p-val">100% (17/17)</td>
+            <td class="mono pk-val">100% (12/12)</td>
+          </tr>
+          <tr>
+            <td><strong>Test S2 (Bugfix)</strong></td>
+            <td class="mono g-val">+3 test (7/7)</td>
+            <td class="mono">+2 test (6/6)</td>
+            <td class="mono">+3 test (7/7)</td>
+            <td class="mono p-val">+6 test (10/10)</td>
+            <td class="mono">+3 test (7/7)</td>
+          </tr>
+          <tr>
+            <td><strong>Self-Error</strong></td>
+            <td class="mono g-val">0 error</td>
+            <td class="mono">2 minor</td>
+            <td class="mono g-val">0 bug kode</td>
+            <td class="mono g-val">0 error</td>
+            <td class="mono">2 minor</td>
+          </tr>
+          <tr>
+            <td><strong>Tool-Call</strong></td>
+            <td class="mono g-val">100% bersih</td>
+            <td class="mono g-val">100% bersih</td>
+            <td class="mono a-val">2x bocor tag</td>
+            <td class="mono g-val">100% bersih</td>
+            <td class="mono g-val">100% bersih</td>
+          </tr>
+          <tr>
+            <td><strong>Verifikasi S4</strong></td>
+            <td>Snapshot edge-case</td>
+            <td>Snapshot baseline</td>
+            <td>Snapshot baseline</td>
+            <td class="p-val">6 kombinasi byte</td>
+            <td class="pk-val">Byte-identical + LF</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. KESIMPULAN -->
+  <section>
+    <h2>3. Kesimpulan &amp; Rekomendasi Harian</h2>
+    <div class="cols3">
+      <div class="box win">
+        <h4>🏆 GSQ-RCO Q3_K (Juara Baru)</h4>
+        <ul>
+          <li><strong>Tercepat (5m 50s)</strong> · <strong>104.7 tok/s</strong> (peak 126.7).</li>
+          <li>Paling hemat RAM (<strong>11.4 GiB</strong>) &amp; turn (<strong>43 calls</strong>).</li>
+          <li><code>run-gsq-rco-q3k.sh</code></li>
+        </ul>
+      </div>
+      <div class="box win">
+        <h4>🔓 SC117 Abliterated</h4>
+        <ul>
+          <li>Bebas sensor, <strong>0% degradasi coding</strong> (17/17 tes).</li>
+          <li>Refactor S4 tercepat (<strong>81.0s</strong>) · 87.2 tok/s.</li>
+          <li><code>run-sc117-abliterated.sh</code></li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>⚡ Qwen4 Base &amp; Swift-Qwen4</h4>
+        <ul>
+          <li><strong>Qwen4 Base:</strong> 92.2 tok/s, stabil 4-bit standar.</li>
+          <li><strong>Swift-Qwen4:</strong> MTP tertinggi (84.6%), diff terringkas.</li>
+          <li><code>run-polystrata.sh</code> / <code>run-swift-qwen4.sh</code></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Benchmark Lokal OpenCode · 18 Des 2026 · RTX 3060 Ti 8 GB · PolyStrata 512K + MTP
+  </footer>
+</div>
+</body>
+</html>

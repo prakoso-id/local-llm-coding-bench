@@ -1,0 +1,105 @@
+{
+  "tag": "sc117",
+  "model": "polystrata/sc117-qwen4-abliterated-ud-iq4_xs",
+  "timestamp": "2026-12-18 01:18:13",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Codebase Exploration (Read-Only)",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 69.7,
+      "npm_test_rc": 0,
+      "tests_pass": 4,
+      "tests_fail": 0,
+      "files_changed": [],
+      "diff_stat": "",
+      "strata": {
+        "calls": 10,
+        "gen_tokens": 3730,
+        "prompt_tokens": 136848,
+        "avg_tps": 80.8,
+        "draft_acc": 2113,
+        "draft_tot": 2796
+      },
+      "output_preview": "Proyek yang menjadi fokus adalah `opencode-sandbox` (mini project \"Expense Ledger\"). Saya baca semua file sumbernya dulu.\n# Struktur & Alur Proyek: `opencode-sandbox` (Expense Ledger Sandbox)\n\nProyek ini adalah mini-project TypeScript **zero-dependency** (Node 24, native TS) yang dipakai sebagai benchmark coding agent. Strukturnya:\n\n```\nopencode-sandbox/\n\u251c\u2500\u2500 src/\n\u2502   \u251c\u2500\u2500 server.ts      # HTTP server (node:http)\n\u2502   \u251c\u2500\u2500 ledger.ts      # Domain logic (ExpenseLedger)\n\u2502   \u251c\u2500\u2500 validator.ts   # Validasi input\n\u2502   \u251c\u2500\u2500 storage.ts     # Persistensi JSON (atomic write)\n\u2502   \u251c\u2500\u2500 report.ts      # Generator"
+    },
+    {
+      "id": "S2",
+      "title": "Debugging 2 Real Bugs + Unit Tests",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 184.1,
+      "npm_test_rc": 0,
+      "tests_pass": 10,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M tests/ledger.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 19 ++++++++----\n tests/ledger.test.ts | 84 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 2 files changed, 98 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 14,
+        "gen_tokens": 14295,
+        "prompt_tokens": 250912,
+        "avg_tps": 88.5,
+        "draft_acc": 8861,
+        "draft_tot": 10790
+      },
+      "output_preview": "Sekarang saya cek `report.ts` dan `README.md` untuk memahami bagaimana `utilizationPct` digunakan:\nSaya sudah menemukan area bug-nya. Sekarang jalankan test baseline untuk memastikan kondisi awal:\nBaseline test lulus 4/4. Sekarang saya verifikasi root cause kedua bug secara empiris:\nBug 1a dan 1b telah dikonfirmasi. Namun, `utilizationPct` ditampilkan sebagai `null` \u2014 ini karena `JSON.stringify` mengubah `NaN`/`Infinity` menjadi `null`. Mari kita periksa nilai aslinya:\nSemua 3 gejala bug terkonfirmasi:\n- **Bug 1a**: `query({from, to})` mengecualikan transaksi tepat di tanggal `to` \u2192 hanya `202"
+    },
+    {
+      "id": "S3",
+      "title": "Add HTTP Endpoint + E2E Test",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 93.3,
+      "npm_test_rc": 0,
+      "tests_pass": 17,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        | 19 ++++++++----\n src/server.ts        | 40 +++++++++++++++++++++++++\n tests/ledger.test.ts | 84 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 3 files changed, 138 insertions(+), 5 deletions(-)",
+      "strata": {
+        "calls": 13,
+        "gen_tokens": 6486,
+        "prompt_tokens": 197970,
+        "avg_tps": 89.8,
+        "draft_acc": 4329,
+        "draft_tot": 5113
+      },
+      "output_preview": "Sekarang saya memahami strukturnya. Saya akan menambahkan endpoint tersebut ke `src/server.ts`, lalu membuat pengujian end-to-end.\nSekarang buat test HTTP end-to-end:\nMari saya rapikan sisa placeholder yang tidak diperlukan dalam pengujian:\nSemua 17 tes lolos. Mari saya periksa apakah TypeScript juga mengompilasi dengan bersih (jika `tsc` tersedia):\nSelesai. Ringkasan perubahan:\n\n## `src/server.ts`\n- Menambahkan helper `sendText` untuk mengirim respons non-JSON.\n- Menambahkan endpoint **GET `/report/:month`** (regex `^\\/report\\/(\\d{4}-\\d{2})$`, sehingga month invalid tetap jatuh ke 404):\n  - `"
+    },
+    {
+      "id": "S4",
+      "title": "Refactor Monolithic report.ts",
+      "passed": true,
+      "opencode_rc": 0,
+      "wall_s": 81.0,
+      "npm_test_rc": 0,
+      "tests_pass": 17,
+      "tests_fail": 0,
+      "files_changed": [
+        "M src/ledger.ts",
+        " M src/report.ts",
+        " M src/server.ts",
+        " M tests/ledger.test.ts",
+        "?? tests/server.test.ts"
+      ],
+      "diff_stat": "src/ledger.ts        |  19 ++++--\n src/report.ts        | 186 +++++++++++++++++++++++++++++++--------------------\n src/server.ts        |  40 +++++++++++\n tests/ledger.test.ts |  84 +++++++++++++++++++++++\n 4 files changed, 253 insertions(+), 76 deletions(-)",
+      "strata": {
+        "calls": 19,
+        "gen_tokens": 5291,
+        "prompt_tokens": 207655,
+        "avg_tps": 89.1,
+        "draft_acc": 3388,
+        "draft_tot": 3972
+      },
+      "output_preview": "Semua 17 pengujian berhasil lolos sebagai baseline. Before refactoring, I'll grab a snapshot of the current output (golden snapshot) in order to prove byte-for-byte exact matching later.\nGolden snapshot saved. Now the refactor:\nNow verify: golden snapshot diff, typecheck, and tests.\nSelesai. Refactor `opencode-sandbox/src/report.ts` sudah selesai dengan output yang dijamin identik.\n\n## Yang dilakukan\n\n**Sebelum refactor** \u2014 verifikasi baseline:\n- `npm test`: 17/17 lulus\n- Snapshot output lama: `generateDetailedReport` dijalankan dengan 6 kombinasi input (CSV/Markdown, berbagai currency, anomal"
+    }
+  ]
+}
